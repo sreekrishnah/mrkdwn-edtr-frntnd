@@ -136,34 +136,7 @@ const EditorHeader = ({
         </span>
       </div>
       <div className="flex items-center space-x-2">
-        <button className="p-2 hover:bg-gray-100 rounded-full text-gray-600 transition-colors">
-          <Search size={16} />
-        </button>
-        <button className="p-2 hover:bg-gray-100 rounded-full text-gray-600 transition-colors">
-          <Bell size={16} />
-        </button>
-        <button className="p-2 hover:bg-gray-100 rounded-full text-gray-600 transition-colors">
-          <HelpCircle size={16} />
-        </button>
-        <div className="w-7 h-7 bg-purple-600 rounded-full flex items-center justify-center">
-          <User size={14} className="text-white" />
-        </div>
-        {collaborators.length > 0 && (
-          <div className="flex items-center space-x-1">
-            {collaborators.slice(0, 3).map((c, i) => (
-              <div key={i} className="w-6 h-6 text-xs rounded-full text-white flex items-center justify-center"
-                   style={{ backgroundColor: c.color }} title={c.name}>
-                {c.name.charAt(0).toUpperCase()}
-              </div>
-            ))}
-            {collaborators.length > 3 && (
-              <div className="w-6 h-6 bg-gray-300 rounded-full flex items-center justify-center text-xs text-gray-600">
-                +{collaborators.length - 3}
-              </div>
-            )}
-          </div>
-        )}
-        <button onClick={onShare} className="px-3 py-1.5 bg-violet-500 text-white rounded-full hover:bg-violet-600 flex items-center space-x-1 text-sm transition-colors">
+        <button onClick={onShare} className="px-3 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center space-x-1 text-sm transition-colors font-medium">
           <Share size={14} />
           <span>Share</span>
         </button>

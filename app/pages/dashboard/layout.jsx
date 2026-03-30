@@ -23,12 +23,9 @@ export default function DashboardLayout({ children }) {
       <SideBar />
 
       {/* Main content */}
-      <div className="flex flex-col flex-1 overflow-hidden">
-        {/* Top bar */}
-        <TopBar />
-
+      <div className="flex flex-col flex-1 overflow-hidden relative">
         {/* Page content */}
-        <main className="flex-1 overflow-auto bg-gradient-to-br from-indigo-50 via-white to-purple-50">
+        <main className="flex-1 overflow-auto bg-transparent z-[1]">
             <div className="fixed top-0 left-0 bg-river w-full sm:h-full min-h-full z-[0] "></div>
             <div className="fixed top-0 left-0 bg-white opacity-40 w-full min-h-full z-[0] "></div>
             {children}

@@ -57,14 +57,14 @@ export const otpVerification = async( userData ) =>{
     try{
         const response = await api.post(`/auth`, userData);
 
-        const { accessToken, refreshToken } = response.data;
-        await axios.post("/api/auth/setcookie", {
-            accessToken,
-            refreshToken,
-        }, {
-        headers: {
-            "Content-Type": "application/json"
-        }});
+        // const { accessToken, refreshToken } = response.data;
+        // await axios.post("/api/auth/setcookie", {
+        //     accessToken,
+        //     refreshToken,
+        // }, {
+        // headers: {
+        //     "Content-Type": "application/json"
+        // }});
 
         return response;
     }catch (err){

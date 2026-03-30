@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useCallback, useEffect, useRef, useMemo } from "react";
-import "highlight.js/styles/github.css";
+import "highlight.js/styles/github-dark.css";
 import EditorHeader from "@/app/components/Editor/EditorHeader";
 import EditorToolbar from "@/app/components/Editor/EditorToolBar";
 import MarkdownPreview from "@/app/components/Editor/MarkdownPreviewer";
@@ -429,7 +429,7 @@ export default function MarkdownEditor() {
   ];
 
   return (
-    <div className="h-screen flex flex-col bg-gray-50 relative">
+    <div className="h-screen flex flex-col bg-white relative">
       <EditorHeader
         title={title}
         setTitle={handleTitleChange}
@@ -486,7 +486,7 @@ export default function MarkdownEditor() {
 
         {viewMode === "split" && !isMobile && (
           <>
-            <div className="flex-1 border-r border-gray-200">
+            <div className="flex-1 border-r border-gray-200 min-w-0 w-1/2 overflow-hidden flex flex-col">
               <MarkdownTextArea
                 markdown={markdown}
                 setMarkdown={updateMarkdown}
@@ -498,7 +498,7 @@ export default function MarkdownEditor() {
                 onCursorMove={cursorPosition.updatePosition}
               />
             </div>
-            <div className="flex-1">
+            <div className="flex-1 min-w-0 w-1/2 overflow-hidden flex flex-col">
               <MarkdownPreview markdown={markdown} zoom={zoom} />
             </div>
           </>

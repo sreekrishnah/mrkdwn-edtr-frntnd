@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-import { Plus, FileText, Clock, Share2, MoreHorizontal, Edit3, Trash2, TrendingUp, Users, Target, Zap, Activity, Calendar, Search, ChartNoAxesCombined, BarChart3, PieChart, ArrowUpRight, CheckCircle2, X, Grid3X3, List, Copy, Download, Archive, Star, Eye, ExternalLink, Settings, Bookmark } from "lucide-react";
+import { Plus, FileText, Clock, Share2, MoreHorizontal, Edit3, Trash2, TrendingUp, Users, Target, Zap, Activity, Calendar, Search, ChartNoAxesCombined, BarChart3, PieChart, ArrowUpRight, CheckCircle2, X, Grid3X3, List, Copy, Download, Archive, Star, Eye, ExternalLink, Settings, Bookmark, HardDrive, Wifi } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createAndUploadFile, getFiles, RenameFile, DeleteFile } from "@/app/api/files.service";
 import { getUsername, getuserKey } from "@/app/utils/getUsername";
@@ -21,14 +21,12 @@ export default function Dashboard() {
   const [viewMode, setViewMode] = useState("grid");
   
   const [activeDropdown, setActiveDropdown] = useState(null);
-  
   const [activeAction, setActiveAction] = useState({ type: null, boardId: null, data: "" });
   
   const [stats, setStats] = useState({
-    totalBoards: 0,
-    teamMembers: 0,
-    growthRate: 18.5,
-    activeProjects: 0
+    total: 0,
+    recent: 0,
+    storage: 0
   });
   
   const dropdownRef = useRef(null);
@@ -45,7 +43,6 @@ export default function Dashboard() {
         setActiveDropdown(null);
       }
     };
-
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
@@ -57,13 +54,12 @@ export default function Dashboard() {
       if (res.status === 200 && res.data && res.data.files) {
         setBoards(res.data.files);
         updateStats(res.data.files);
-        toast.success("Boards loaded successfully!");
       } else {
         throw new Error("Invalid response format");
       }
     } catch (err) {
       console.error("Failed to fetch boards:", err);
-      toast.error("Failed to fetch boards");
+      toast.error("Failed to load documents");
       setBoards([]);
     } finally {
       setLoading(false);
@@ -75,23 +71,20 @@ export default function Dashboard() {
     const recentBoards = boardsData.filter(board => {
       const uploadDate = new Date(board.uploadedAt);
       const daysDiff = (now - uploadDate) / (1000 * 60 * 60 * 24);
-      return daysDiff <= 30;
+      return daysDiff <= 7;
     });
 
     setStats({
-      totalBoards: boardsData.length,
-      teamMembers: 8,
-      growthRate: boardsData.length > 0 ? Math.round((recentBoards.length / boardsData.length) * 100) : 0,
-      activeProjects: Math.floor(boardsData.length * 0.7)
+      total: boardsData.length,
+      recent: recentBoards.length,
+      storage: (boardsData.length * 14.3).toFixed(1) // Simulated KB estimate
     });
   };
 
   const handleCreateBoard = async () => {
     setCreateLoading(true);
     try {
-      if (!userKey) {
-        throw new Error("User key not found");
-      }
+      if (!userKey) throw new Error("User key not found");
 
       const blob = new Blob([markdownText], { type: "text/markdown" });
       const file = new File([blob], "New Document.md", { type: "text/markdown" });
@@ -100,92 +93,67 @@ export default function Dashboard() {
       formData.append("userKey", userKey);
 
       const res = await createAndUploadFile(formData);
-      if (res && res.status === 200 && res.data && res.data.file && res.data.file.id) {
-        toast.success("Board created successfully!");
+      if (res && res.status === 200 && res.data?.file?.id) {
+        toast.success("Document created!");
         router.push(`/pages/board/${res.data.file.id}`);
       } else {
-        throw new Error(`Failed to create board: ${res?.statusText || 'Unknown error'}`);
+        throw new Error("Creation failed");
       }
     } catch (error) {
-      console.error("Creation failed:", error);
-      toast.error(`Failed to create board: ${error.message}`);
+      toast.error(`Create failed: ${error.message}`);
     } finally {
       setCreateLoading(false);
     }
   };
 
   const executeAction = async (type, boardId, data = "") => {
-    if (!boardId) {
-      toast.error("Board ID is missing");
-      return;
-    }
-
+    if (!boardId) return;
     setLoading(true);
     try {
       switch (type) {
         case "rename":
           if (!data.trim()) {
-            toast.error("Please enter a valid name");
+            toast.error("Valid name required");
             setLoading(false);
             return;
           }
           const renameRes = await RenameFile({ fileId: boardId, newFileName: data.trim() });
-          if (renameRes && renameRes.status === 200) {
-            toast.success(`Successfully renamed to ${data.trim()}`);
+          if (renameRes?.status === 200) {
+            toast.success(`Renamed to ${data.trim()}`);
             await fetchBoards();
-          } else {
-            throw new Error("Rename failed");
-          }
+          } else throw new Error("Rename failed");
           break;
 
         case "delete":
-          const deleteRes = await DeleteFile({fileId:boardId, userKey: userKey});
-          if (deleteRes && deleteRes.status === 200) {
-            const boardName = boards.find(b => b.id === boardId || b.driveFileId === boardId)?.fileName || "Board";
-            toast.success(`Successfully deleted ${boardName}`);
+          const deleteRes = await DeleteFile({fileId: boardId, userKey});
+          if (deleteRes?.status === 200) {
+            toast.success("Document deleted");
             await fetchBoards();
-          } else {
-            throw new Error(`Delete failed with status: ${deleteRes?.status || 'Unknown'}`);
-          }
+          } else throw new Error("Delete failed");
           break;
 
         case "duplicate":
-          toast.info("Duplicate feature coming soon!");
-          break;
-
         case "archive":
-          toast.info("Archive feature coming soon!");
+          toast.info(`${type.charAt(0).toUpperCase() + type.slice(1)} coming soon!`);
           break;
-
-        default:
-          toast.error("Unknown action");
       }
-
       setActiveAction({ type: null, boardId: null, data: "" });
     } catch (error) {
-      console.error(`${type} failed:`, error);
-      toast.error(`Failed to ${type} board: ${error.message}`);
+      toast.error(`Action failed: ${error.message}`);
     } finally {
       setLoading(false);
     }
   };
 
   const handleBoardClick = (boardId) => {
-    // Only navigate if no dropdown is open
     if (activeDropdown === null) {
       router.push(`/pages/board/${boardId}`);
     }
   };
+
   const handleMenuClick = (e, boardId) => {
     e.stopPropagation();
-
-    // Close the current dropdown if it's different from the new one
-    if (activeDropdown == boardId) {
-      setActiveDropdown(null);
-    } else {
-      // Toggle off if the same dropdown is clicked again
-      setActiveDropdown(boardId);
-    }
+    setActiveDropdown(activeDropdown === boardId ? null : boardId);
   };
 
   const filteredBoards = boards.filter(board => 
@@ -193,145 +161,52 @@ export default function Dashboard() {
   );
 
   const formatDate = (isoString) => {
-    return new Intl.DateTimeFormat('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric'
-    }).format(new Date(isoString));
+    return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(isoString));
   };
 
-  const StatCard = ({ icon: Icon, title, value, change, color }) => (
-    <div className="bg-gradient-to-br from-white to-gray-50 rounded-2xl p-4 sm:p-6 border border-gray-200 hover:shadow-lg transition-all duration-300 group">
-      <div className="flex items-center justify-between mb-3 sm:mb-4">
-        <div className={`p-2 sm:p-3 rounded-xl bg-gradient-to-r ${color} shadow-lg group-hover:scale-110 transition-transform duration-300`}>
-          <Icon size={20} className="text-white sm:w-6 sm:h-6" />
+  const StatCard = ({ icon: Icon, title, value, subtitle, iconColor, badgeBg, badgeText, badgeBorder, shadowClass }) => (
+    <div className="relative overflow-hidden bg-white/40 backdrop-blur-xl border border-white/60 rounded-[2rem] p-6 hover:-translate-y-1 hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] hover:bg-white/60 transition-all duration-300 group">
+      <div className={`absolute -right-6 -top-6 w-24 h-24 rounded-full ${shadowClass} opacity-20 group-hover:opacity-40 transition-opacity duration-300 blur-2xl`}></div>
+      <div className="flex justify-between items-start mb-6">
+        <div className={`p-3.5 rounded-2xl bg-white/80 backdrop-blur-md shadow-sm border border-white/50 ${iconColor}`}>
+          <Icon size={22} strokeWidth={2.5} />
         </div>
-        <div className="flex items-center text-emerald-600 font-semibold">
-          <ArrowUpRight size={14} className="mr-1" />
-          <span className="text-xs sm:text-sm">+{change}%</span>
+        <div className={`px-3 py-1 ${badgeBg} backdrop-blur-md ${badgeText} text-xs font-bold tracking-wide rounded-full border ${badgeBorder}`}>
+          {subtitle}
         </div>
       </div>
-      <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-1">{value}</h3>
-      <p className="text-gray-600 text-xs sm:text-sm font-medium">{title}</p>
+      <div>
+        <h3 className="text-3xl font-extrabold bg-gradient-to-br from-gray-900 to-gray-700 bg-clip-text text-transparent mb-1">
+          {value}
+        </h3>
+        <p className="text-gray-500 font-semibold tracking-wide text-sm">{title}</p>
+      </div>
     </div>
   );
 
-  const ActionModal = ({ isOpen, onClose, onConfirm, title, children, confirmText, confirmColor }) => {
-    if (!isOpen) return null;
-
-    return (
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 animate-in fade-in duration-200 p-4">
-        <div className="bg-white rounded-3xl shadow-2xl p-6 sm:p-8 w-full max-w-md animate-in zoom-in-95 duration-300">
-          <div className="flex items-center justify-between mb-4 sm:mb-6">
-            <h3 className="text-lg sm:text-xl font-bold text-gray-900">{title}</h3>
-            <button
-              onClick={onClose}
-              className="p-1 hover:bg-gray-100 rounded-full transition-colors"
-            >
-              <X size={20} className="text-gray-500" />
-            </button>
-          </div>
-          {children}
-          <div className="flex gap-3 mt-4 sm:mt-6">
-            <button
-              onClick={onClose}
-              className="flex-1 py-3 px-4 text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl font-medium transition-colors duration-200"
-              disabled={loading}
-            >
-              Cancel
-            </button>
-            <button
-              onClick={onConfirm}
-              className={`flex-1 py-3 px-4 text-white ${confirmColor} hover:opacity-90 rounded-xl font-medium transition-all duration-200 flex items-center justify-center gap-2`}
-              disabled={loading}
-            >
-              {loading ? (
-                <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent" />
-              ) : (
-                <>
-                  <CheckCircle2 size={18} />
-                  {confirmText}
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  };
-
   const DropdownMenu = ({ board, isOpen }) => {
     if (!isOpen) return null;
-
     return (
       <div
         ref={dropdownRef}
-        className="absolute -right-4 -top-7 top-full mt-2 bg-white rounded-2xl shadow-2xl border border-gray-200 py-2 w-48 sm:w-52 z-[60] backdrop-blur-sm"
-        style={{ zIndex: 9999 }}
+        className="absolute right-0 top-10 bg-white/95 backdrop-blur-2xl rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.1)] border border-gray-100 py-1.5 w-52 z-[100] overflow-hidden animate-in fade-in zoom-in-95 duration-200"
       >
-        <div className="px-3 py-2 border-b border-gray-100">
-          <span className="text-xs text-gray-500 font-medium uppercase tracking-wide">Board Actions</span>
-        </div>
-        
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setActiveDropdown(null);
-            setActiveAction({ type: "rename", boardId: board.driveFileId, data: board.fileName.replace('.md', '') });
-          }}
-          className="w-full px-3 sm:px-4 py-2 sm:py-3 text-left hover:bg-blue-50 flex items-center gap-2 sm:gap-3 text-gray-700 text-sm transition-colors"
-        >
-          <Edit3 size={14} className="sm:w-4 sm:h-4 text-blue-600" />
-          <span>Rename Board</span>
+        <button onClick={(e) => { e.stopPropagation(); setActiveDropdown(null); setActiveAction({ type: "rename", boardId: board.driveFileId, data: board.fileName.replace('.md', '') }); }} className="w-full px-4 py-2 hover:bg-gray-50 flex items-center gap-3 text-gray-700 text-sm font-medium transition-all">
+          <Edit3 size={15} className="text-gray-400 group-hover:text-amber-500" />
+          Rename
         </button>
-        
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setActiveDropdown(null);
-            executeAction("duplicate", board.driveFileId);
-          }}
-          className="w-full px-3 sm:px-4 py-2 sm:py-3 text-left hover:bg-green-50 flex items-center gap-2 sm:gap-3 text-gray-700 text-sm transition-colors"
-        >
-          <Copy size={14} className="sm:w-4 sm:h-4 text-green-600" />
-          <span>Duplicate</span>
+        <button onClick={(e) => { e.stopPropagation(); setActiveDropdown(null); executeAction("duplicate", board.driveFileId); }} className="w-full px-4 py-2 hover:bg-gray-50 flex items-center gap-3 text-gray-700 text-sm font-medium transition-all">
+          <Copy size={15} className="text-gray-400 group-hover:text-emerald-500" />
+          Duplicate
         </button>
-        
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setActiveDropdown(null);
-            window.open(`/pages/board/${board.driveFileId}`, '_blank');
-          }}
-          className="w-full px-3 sm:px-4 py-2 sm:py-3 text-left hover:bg-purple-50 flex items-center gap-2 sm:gap-3 text-gray-700 text-sm transition-colors"
-        >
-          <ExternalLink size={14} className="sm:w-4 sm:h-4 text-purple-600" />
-          <span>Open in New Tab</span>
+        <button onClick={(e) => { e.stopPropagation(); setActiveDropdown(null); window.open(`/pages/board/${board.driveFileId}`, '_blank'); }} className="w-full px-4 py-2 hover:bg-gray-50 flex items-center gap-3 text-gray-700 text-sm font-medium transition-all">
+          <ExternalLink size={15} className="text-gray-400 group-hover:text-blue-500" />
+          Open
         </button>
-        
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setActiveDropdown(null);
-            executeAction("archive", board.driveFileId);
-          }}
-          className="w-full px-3 sm:px-4 py-2 sm:py-3 text-left hover:bg-yellow-50 flex items-center gap-2 sm:gap-3 text-gray-700 text-sm transition-colors"
-        >
-          <Archive size={14} className="sm:w-4 sm:h-4 text-yellow-600" />
-          <span>Archive</span>
-        </button>
-        
-        <div className="border-t border-gray-100 mt-1 pt-1">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setActiveDropdown(null);
-              setActiveAction({ type: "delete", boardId: board.driveFileId, data: "" });
-            }}
-            className="w-full px-3 sm:px-4 py-2 sm:py-3 text-left hover:bg-red-50 flex items-center gap-2 sm:gap-3 text-red-600 text-sm transition-colors"
-          >
-            <Trash2 size={14} className="sm:w-4 sm:h-4" />
-            <span>Delete Board</span>
+        <div className="border-t border-gray-100 my-1">
+          <button onClick={(e) => { e.stopPropagation(); setActiveDropdown(null); setActiveAction({ type: "delete", boardId: board.driveFileId, data: "" }); }} className="w-full px-4 py-2 hover:bg-red-50 flex items-center gap-3 text-red-600 text-sm font-semibold transition-all">
+            <Trash2 size={15} />
+            Delete
           </button>
         </div>
       </div>
@@ -339,55 +214,31 @@ export default function Dashboard() {
   };
 
   const BoardCard = ({ board }) => (
-    <div className="group bg-white rounded-3xl border border-gray-200 hover:shadow-xl transition-all duration-300 overflow-visible hover:-translate-y-1 cursor-pointer relative">
-      <div onClick={() => handleBoardClick(board.driveFileId)}>
-        <div className="bg-gradient-to-r from-indigo-500 to-purple-600 p-3 sm:p-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 flex-1 min-w-0">
-              <FileText size={16} className="text-white flex-shrink-0 sm:w-[18px] sm:h-[18px]" />
-              <span className="text-white font-medium text-xs sm:text-sm truncate">
-                {board.fileName.replace('.md', '')}
-              </span>
-            </div>
-            <div className="relative flex-shrink-0">
-              <button 
-                onClick={(e) => handleMenuClick(e, board.driveFileId)}
-                className="p-1.5 sm:p-2 hover:bg-white/20 rounded-full transition-colors duration-200 z-10 relative"
-              >
-                <MoreHorizontal size={14} className="text-white sm:w-4 sm:h-4" />
-              </button>
-              <DropdownMenu
-                board={board}
-                isOpen={activeDropdown === board.driveFileId}
-              />
-            </div>
+    <div className="group bg-white/40 backdrop-blur-xl rounded-[1.5rem] border border-white/60 hover:shadow-xl hover:bg-white/60 transition-all duration-300 cursor-pointer relative flex flex-col h-[180px]">
+      <div onClick={() => handleBoardClick(board.driveFileId)} className="flex-1 flex flex-col p-5">
+        <div className="flex items-start justify-between mb-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-200/40 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+            <FileText size={18} className="text-white" />
+          </div>
+          <div className="relative" onClick={(e) => e.stopPropagation()}>
+            <button 
+              onClick={(e) => handleMenuClick(e, board.driveFileId)}
+              className="p-1.5 hover:bg-white/80 rounded-full transition-colors duration-200 text-gray-400 hover:text-gray-800 backdrop-blur-md"
+            >
+              <MoreHorizontal size={18} />
+            </button>
+            <DropdownMenu board={board} isOpen={activeDropdown === board.driveFileId} />
           </div>
         </div>
         
-        <div className="p-4 sm:p-6">
-          <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl h-20 sm:h-24 mb-3 sm:mb-4 flex items-center justify-center">
-            <div className="text-gray-400">
-              <BarChart3 size={24} className="sm:w-8 sm:h-8" />
-            </div>
-          </div>
-          
-          <div className="space-y-2 sm:space-y-3">
-            <div className="flex items-center justify-between text-xs sm:text-sm">
-              <span className="text-gray-600">Owner</span>
-              <span className="font-medium text-gray-900 truncate ml-2">{user}</span>
-            </div>
-            <div className="flex items-center justify-between text-xs sm:text-sm">
-              <div className="flex items-center gap-1 sm:gap-2 text-gray-600">
-                <Clock size={10} className="sm:w-3 sm:h-3" />
-                <span>{formatDate(board.uploadedAt)}</span>
-              </div>
-              <button
-                className="p-1.5 sm:p-2 hover:bg-gray-100 rounded-full transition-colors duration-200"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <Share2 size={12} className="text-gray-400 sm:w-[14px] sm:h-[14px]" />
-              </button>
-            </div>
+        <h3 className="text-[15px] font-bold text-gray-800 mb-1 truncate tracking-tight pr-2">
+          {board.fileName.replace('.md', '')}
+        </h3>
+        
+        <div className="mt-auto pt-3 flex items-center justify-between border-t border-gray-200/30">
+          <div className="flex items-center gap-1.5 text-[10px] font-bold text-gray-500 bg-white/40 px-2.5 py-1 rounded-full border border-white/50">
+            <Clock size={12} />
+            <span>{formatDate(board.uploadedAt)}</span>
           </div>
         </div>
       </div>
@@ -395,166 +246,162 @@ export default function Dashboard() {
   );
 
   const BoardListItem = ({ board }) => (
-    <div className="group bg-white rounded-2xl border border-gray-200 hover:shadow-lg transition-all duration-300 overflow-visible cursor-pointer p-4 sm:p-6 relative">
-      <div
-        onClick={() => handleBoardClick(board.driveFileId)}
-        className="flex items-center justify-between"
-      >
-        <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
-          <div className="p-2 sm:p-3 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl flex-shrink-0">
-            <FileText size={16} className="text-white sm:w-5 sm:h-5" />
+    <div className="group bg-white/30 backdrop-blur-xl rounded-2xl border border-white/40 hover:shadow-lg hover:bg-white/50 transition-all duration-300 cursor-pointer p-4 relative">
+      <div onClick={() => handleBoardClick(board.driveFileId)} className="flex items-center justify-between">
+        <div className="flex items-center gap-4 flex-1 min-w-0">
+          <div className="p-3 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-xl shadow-md flex-shrink-0">
+            <FileText size={18} className="text-white" />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-gray-900 truncate text-sm sm:text-base">
+            <h3 className="font-bold text-gray-800 text-[15px] truncate tracking-tight">
               {board.fileName.replace('.md', '')}
             </h3>
-            <div className="flex items-center gap-4 text-xs sm:text-sm text-gray-600 mt-1">
-              <span>Owner: {user}</span>
-              <span className="flex items-center gap-1">
-                <Clock size={10} className="sm:w-3 sm:h-3" />
-                {formatDate(board.uploadedAt)}
-              </span>
+            <div className="flex items-center gap-4 text-[11px] font-semibold text-gray-500 mt-1">
+              <span className="flex items-center gap-1.5"><Clock size={14} /> {formatDate(board.uploadedAt)}</span>
+              <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[9px] bg-indigo-50/50 px-1.5 py-0.5 rounded border border-indigo-100">Markdown</span>
             </div>
           </div>
         </div>
         
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <button
-            className="p-2 hover:bg-gray-100 rounded-full transition-colors duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Share2 size={14} className="text-gray-400" />
-          </button>
+        <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
           <div className="relative">
             <button 
               onClick={(e) => handleMenuClick(e, board.driveFileId)}
-              className="p-2 hover:bg-gray-100 rounded-full transition-colors duration-200"
+              className="p-2.5 hover:bg-white/80 rounded-full transition-colors duration-200 text-gray-400 hover:text-gray-800"
             >
-              <MoreHorizontal size={14} className="text-gray-400" />
+              <MoreHorizontal size={18} />
             </button>
-            <DropdownMenu
-              board={board}
-              isOpen={activeDropdown === board.driveFileId}
-            />
+            <DropdownMenu board={board} isOpen={activeDropdown === board.driveFileId} />
           </div>
         </div>
       </div>
     </div>
   );
 
-  if (!isLoaded || (loading && boards.length === 0)) {
+  const ActionModal = ({ isOpen, onClose, onConfirm, title, children, confirmText, confirmColor }) => {
+    if (!isOpen) return null;
     return (
-      <div className="h-screen flex items-center justify-center">
-        <SpinLoader />
+      <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-md flex items-center justify-center z-[100] animate-in fade-in duration-200 p-4">
+        <div className="bg-white/90 backdrop-blur-xl rounded-[2rem] shadow-2xl border border-white/50 p-7 w-full max-w-md animate-in zoom-in-95 duration-300">
+          <div className="flex items-center justify-between mb-5">
+            <h3 className="text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">{title}</h3>
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+              <X size={20} className="text-gray-500" />
+            </button>
+          </div>
+          {children}
+          <div className="flex gap-4 mt-8">
+            <button onClick={onClose} className="flex-1 py-3.5 px-4 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl font-bold transition-all duration-200" disabled={loading}>
+              Cancel
+            </button>
+            <button onClick={onConfirm} className={`flex-1 py-3.5 px-4 text-white ${confirmColor} hover:opacity-90 shadow-md rounded-xl font-bold transition-all duration-200 flex items-center justify-center gap-2`} disabled={loading}>
+              {loading ? <div className="animate-spin rounded-full h-5 w-5 border-2 border-white/30 border-t-white" /> : <><CheckCircle2 size={18} /> {confirmText}</>}
+            </button>
+          </div>
+        </div>
       </div>
     );
-  }
+  };
+
+  if (!isLoaded || (loading && boards.length === 0)) return <div className="h-screen flex items-center justify-center bg-transparent"><SpinLoader /></div>;
 
   return (
-    <div className="relative pt-6 sm:pt-0">
-      <div className="container mx-auto p-4 sm:p-6 pt-20 sm:pt-6">
-        {/* Header */}
-        <div className="mb-6 sm:mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl">
-              <ChartNoAxesCombined size={20} className="text-white sm:w-6 sm:h-6" />
+    <div className="relative pt-6 sm:pt-0 pb-16">
+      <div className="container mx-auto px-4 sm:px-8 pt-20 sm:pt-10 max-w-7xl">
+        
+        {/* Header Section */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 mt-2">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/40 backdrop-blur-md border border-white/60 text-indigo-700 text-[10px] font-black tracking-widest uppercase mb-3 shadow-sm">
+              <Zap size={12} className="fill-indigo-600" />
+              <span>Workspace nexus</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-              Command Center
+            <h1 className="text-3xl md:text-4xl font-extrabold bg-gradient-to-r from-gray-900 to-slate-800 bg-clip-text text-transparent tracking-tight">
+              Welcome back, {user ? user.split(' ')[0] : 'Creator'}
             </h1>
+            <p className="text-gray-500 mt-1.5 font-semibold text-sm">Organize and manage your digital artifacts</p>
           </div>
-          <p className="text-gray-600 text-sm sm:text-base">Manage your projects with intelligent insights</p>
+          
+          <div className="flex items-center gap-3">
+            <div className="flex bg-white/50 backdrop-blur-xl rounded-2xl border border-white/60 p-1.5 shadow-sm">
+              <button onClick={() => setViewMode("grid")} className={`p-3 rounded-[14px] transition-all duration-200 ${viewMode === "grid" ? "bg-white shadow-md text-indigo-600" : "text-gray-500 hover:text-gray-900 hover:bg-white/40"}`}><Grid3X3 size={20} /></button>
+              <button onClick={() => setViewMode("list")} className={`p-3 rounded-[14px] transition-all duration-200 ${viewMode === "list" ? "bg-white shadow-md text-indigo-600" : "text-gray-500 hover:text-gray-900 hover:bg-white/40"}`}><List size={20} /></button>
+            </div>
+            <button
+              onClick={handleCreateBoard}
+              disabled={createLoading}
+              className="px-7 py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white rounded-2xl font-bold shadow-lg shadow-indigo-200/50 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-center gap-2.5 disabled:opacity-50"
+            >
+              {createLoading ? <div className="animate-spin rounded-full h-5 w-5 border-2 border-white/30 border-t-white" /> : <><Plus size={20} strokeWidth={2.5} /> New Document</>}
+            </button>
+          </div>
         </div>
 
-        {/* Stats Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-6 sm:mb-8">
+        {/* Dynamic Metric Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-12">
           <StatCard
             icon={FileText}
-            title="Total Boards"
-            value={stats.totalBoards}
-            change={8}
-            color="from-blue-500 to-blue-600"
+            title="Total Documents"
+            value={stats.total}
+            subtitle="Library"
+            iconColor="text-blue-600"
+            badgeBg="bg-blue-50/80"
+            badgeText="text-blue-600"
+            badgeBorder="border-blue-100"
+            shadowClass="bg-blue-400"
           />
           <StatCard
-            icon={Users}
-            title="Team Members"
-            value={stats.teamMembers}
-            change={0}
-            color="from-emerald-500 to-emerald-600"
+            icon={Activity}
+            title="Recent Edits"
+            value={stats.recent}
+            subtitle="This Week"
+            iconColor="text-violet-600"
+            badgeBg="bg-violet-50/80"
+            badgeText="text-violet-600"
+            badgeBorder="border-violet-100"
+            shadowClass="bg-violet-400"
           />
           <StatCard
-            icon={TrendingUp}
-            title="Growth Rate"
-            value={`${stats.growthRate}%`}
-            change={stats.growthRate}
-            color="from-purple-500 to-purple-600"
+            icon={HardDrive}
+            title="Storage Used"
+            value={`${stats.storage} KB`}
+            subtitle="Estimated"
+            iconColor="text-emerald-600"
+            badgeBg="bg-emerald-50/80"
+            badgeText="text-emerald-600"
+            badgeBorder="border-emerald-100"
+            shadowClass="bg-emerald-400"
           />
           <StatCard
-            icon={Target}
-            title="Active Projects"
-            value={stats.activeProjects}
-            change={10}
-            color="from-orange-500 to-orange-600"
+            icon={Wifi}
+            title="Sync Status"
+            value="Online"
+            subtitle="Drive Live"
+            iconColor="text-sky-600"
+            badgeBg="bg-sky-50/80"
+            badgeText="text-sky-600"
+            badgeBorder="border-sky-100"
+            shadowClass="bg-sky-400"
           />
         </div>
 
-        {/* Controls */}
-        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-6 sm:mb-8">
-          <div className="relative flex-1">
-            <Search size={18} className="absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search boards..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 sm:pl-12 pr-4 py-3 sm:py-4 bg-white rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent shadow-sm text-sm sm:text-base"
-            />
+        {/* Global Search */}
+        <div className="mb-10 relative max-w-xl group">
+          <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
+            <Search size={18} className="text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
           </div>
-          
-          <div className="flex bg-white rounded-2xl border border-gray-200 p-1">
-            <button
-              onClick={() => setViewMode("grid")}
-              className={`px-4 py-3 rounded-xl flex items-center gap-2 font-medium transition-all duration-200 ${
-                viewMode === "grid"
-                  ? "bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg"
-                  : "text-gray-600 hover:bg-gray-100"
-              }`}
-            >
-              <Grid3X3 size={16} />
-              <span className="hidden sm:inline">Grid</span>
-            </button>
-            <button
-              onClick={() => setViewMode("list")}
-              className={`px-4 py-3 rounded-xl flex items-center gap-2 font-medium transition-all duration-200 ${
-                viewMode === "list"
-                  ? "bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg"
-                  : "text-gray-600 hover:bg-gray-100"
-              }`}
-            >
-              <List size={16} />
-              <span className="hidden sm:inline">List</span>
-            </button>
-          </div>
-          
-          <button
-            onClick={handleCreateBoard}
-            disabled={createLoading}
-            className="px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl font-semibold hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-2 sm:gap-3 disabled:opacity-50 text-sm sm:text-base min-w-[140px]"
-          >
-            {createLoading ? (
-              <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent" />
-            ) : (
-              <>
-                <Plus size={18} className="sm:w-5 sm:h-5" />
-                Create Board
-              </>
-            )}
-          </button>
+          <input
+            type="text"
+            placeholder="Search documents..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full pl-12 pr-4 py-3 bg-white/40 backdrop-blur-3xl border border-white/60 rounded-2xl focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-400 focus:bg-white/80 transition-all duration-300 text-gray-800 text-sm shadow-[0_4px_24px_0_rgba(0,0,0,0.03)] placeholder-gray-400 font-medium"
+          />
         </div>
 
-        {/* Boards Grid/List */}
+        {/* Document Render Area */}
         {viewMode === "grid" ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-7">
             {filteredBoards.map((board) => (
               <BoardCard key={board.driveFileId} board={board} />
             ))}
@@ -568,56 +415,55 @@ export default function Dashboard() {
         )}
 
         {filteredBoards.length === 0 && !loading && (
-          <div className="text-center py-12 sm:py-16">
-            <div className="text-gray-400 mb-4">
-              <FileText size={48} className="mx-auto sm:w-16 sm:h-16" />
+          <div className="text-center py-20 bg-white/30 backdrop-blur-xl border border-white/60 rounded-[3rem] mt-8 shadow-sm">
+            <div className="text-indigo-200/50 mb-6 flex justify-center">
+              <FileText size={80} strokeWidth={1} />
             </div>
-            <h3 className="text-lg sm:text-xl font-semibold text-gray-600 mb-2">No boards found</h3>
-            <p className="text-gray-500 text-sm sm:text-base">
-              {searchTerm ? `No boards match "${searchTerm}"` : "Create your first board to get started"}
+            <h3 className="text-2xl font-bold bg-gradient-to-r from-gray-700 to-gray-500 bg-clip-text text-transparent mb-2">Workspace Empty</h3>
+            <p className="text-gray-500 font-medium text-lg">
+              {searchTerm ? `No documents match "${searchTerm}"` : "Create your very first document above to get started."}
             </p>
           </div>
         )}
 
-        {/* Action Modals */}
+        {/* Modals */}
         <ActionModal
           isOpen={activeAction.type === "rename"}
           onClose={() => setActiveAction({ type: null, boardId: null, data: "" })}
           onConfirm={() => executeAction("rename", activeAction.boardId, activeAction.data)}
-          title="Rename Board"
-          confirmText="Rename"
-          confirmColor="bg-blue-600"
+          title="Rename Document"
+          confirmText="Save Name"
+          confirmColor="bg-gradient-to-r from-indigo-500 to-blue-600"
         >
-          <input
-            type="text"
-            value={activeAction.data}
-            onChange={(e) => setActiveAction(prev => ({ ...prev, data: e.target.value }))}
-            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
-            placeholder="Enter new name"
-            autoFocus
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                executeAction("rename", activeAction.boardId, activeAction.data);
-              }
-            }}
-          />
+          <div className="bg-gray-50/50 p-2 rounded-2xl border border-gray-100">
+            <input
+              type="text"
+              value={activeAction.data}
+              onChange={(e) => setActiveAction(prev => ({ ...prev, data: e.target.value }))}
+              className="w-full px-5 py-4 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-400 text-lg font-medium text-gray-800"
+              placeholder="Enter new document title"
+              autoFocus
+              onKeyDown={(e) => { if (e.key === 'Enter') executeAction("rename", activeAction.boardId, activeAction.data); }}
+            />
+          </div>
         </ActionModal>
 
         <ActionModal
           isOpen={activeAction.type === "delete"}
           onClose={() => setActiveAction({ type: null, boardId: null, data: "" })}
           onConfirm={() => executeAction("delete", activeAction.boardId)}
-          title="Delete Board"
-          confirmText="Delete"
-          confirmColor="bg-red-600"
+          title="Delete Confirmation"
+          confirmText="Yes, delete"
+          confirmColor="bg-gradient-to-r from-red-500 to-rose-600"
         >
           <div className="text-gray-600">
-            <p className="mb-4 text-sm sm:text-base">
-              Are you sure you want to delete this board? This action cannot be undone.
+            <p className="mb-5 text-[17px] leading-relaxed">
+              Are you sure you want to delete this document? This action destroys the file on your synced drive.
             </p>
-            <div className="bg-red-50 border border-red-200 rounded-xl p-3 sm:p-4">
-              <p className="text-red-800 text-xs sm:text-sm font-medium">
-                ⚠️ This will permanently remove all data.
+            <div className="bg-red-50/80 border border-red-100 rounded-xl p-4 flex gap-3">
+              <div className="text-red-500 mt-0.5 font-bold">⚠️</div>
+              <p className="text-red-800 text-sm font-semibold leading-snug">
+                Data extraction and permanent deletion process will commence immediately.
               </p>
             </div>
           </div>

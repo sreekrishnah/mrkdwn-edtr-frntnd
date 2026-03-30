@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { LayoutDashboard, Settings, LogOut, PenBoxIcon, X, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { LayoutDashboard, Settings, LogOut, PenBoxIcon, X, ChevronLeft, ChevronRight, Sparkles, Star, Zap, Cloud } from "lucide-react";
 
 export default function SideBar() {
   const router = useRouter();
@@ -16,8 +16,11 @@ export default function SideBar() {
   }, []);
 
   const menuItems = [
-    { path: "/pages/dashboard", label: "Board", icon: <LayoutDashboard className="w-5 h-5" /> },
-    { path: "/pages/dashboard/settings", label: "Settings", icon: <Settings className="w-5 h-5" /> },
+    { path: "/pages/dashboard", label: "Dashboard", icon: <LayoutDashboard className="w-5 h-5" />, status: "active" },
+    { path: "/pages/dashboard/favorites", label: "Favorites", icon: <Star className="w-5 h-5" />, status: "coming-soon" },
+    { path: "/pages/dashboard/templates", label: "Templates", icon: <Zap className="w-5 h-5" />, status: "coming-soon" },
+    { path: "/pages/dashboard/trash", label: "Trash", icon: <X className="w-5 h-5" />, status: "coming-soon" },
+    { path: "/pages/dashboard/settings", label: "Settings", icon: <Settings className="w-5 h-5" />, status: "active" },
   ];
 
   const toggleSidebar = () => {
@@ -49,73 +52,37 @@ export default function SideBar() {
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed sm:relative h-screen bg-gradient-to-b from-indigo-50 via-white to-purple-50 backdrop-blur-xl border-r border-gray-200/50 shadow-2xl z-50
+        className={`fixed sm:relative h-screen bg-white/50 backdrop-blur-2xl border-r border-white/40 shadow-2xl z-50
           ${isMounted ? 'transition-all duration-300 ease-in-out' : ''}
           ${isCollapsed ? 'w-20' : 'w-64'}
           ${isMobileOpen ? 'left-0' : '-left-full sm:left-0'}`}
       >
-        {/* Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-br from-indigo-100/30 via-transparent to-purple-100/30 pointer-events-none"></div>
+        {/* Transparent Base Overlay */}
+        <div className="absolute inset-0 bg-indigo-50/10 pointer-events-none"></div>
         
         <div className="relative flex flex-col justify-between h-full">
           {/* Top Section */}
           <div>
             {/* Company Logo */}
-            <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'} p-6 border-b border-gray-200/30`}>
+            <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'justify-start'} p-8`}>
               {!isCollapsed && (
-                <div className="flex items-center gap-3">
-                  <div className="relative">
-                    <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                        className="w-6 h-6 text-white"
-                      >
-                        <path fillRule="evenodd" d="M17.834 6.166a8.25 8.25 0 1 0 0 11.668.75.75 0 0 1 1.06 1.06c-3.807 3.808-9.98 3.808-13.788 0-3.808-3.807-3.808-9.98 0-13.788 3.807-3.808 9.98-3.808 13.788 0A9.722 9.722 0 0 1 21.75 12c0 .975-.296 1.887-.809 2.571-.514.685-1.28 1.179-2.191 1.179-.904 0-1.666-.487-2.18-1.164a5.25 5.25 0 1 1-.82-6.26V8.25a.75.75 0 0 1 1.5 0V12c0 .682.208 1.27.509 1.671.3.401.659.579.991.579.332 0 .69-.178.991-.579.3-.4.509-.99.509-1.671a8.222 8.222 0 0 0-2.416-5.834ZM15.75 12a3.75 3.75 0 1 0-7.5 0 3.75 3.75 0 0 0 7.5 0Z" clipRule="evenodd" />
-                      </svg>
-                    </div>
-                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-400 rounded-full border-2 border-white shadow-sm animate-pulse"></div>
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-white/40 backdrop-blur-3xl rounded-2xl flex items-center justify-center border border-white/60 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)]">
+                     <Sparkles size={24} className="text-indigo-600" />
                   </div>
                   <div>
-                    <h1 className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-                      MDEditor
+                    <h1 className="text-2xl font-black tracking-tighter text-gray-900">
+                      Nexus<span className="text-indigo-600">.</span>
                     </h1>
-                    <div className="flex items-center gap-1 mt-0.5">
-                      <Sparkles className="w-3 h-3 text-indigo-400" />
-                      <span className="text-xs text-gray-500 font-medium">Pro</span>
-                    </div>
                   </div>
                 </div>
               )}
               
               {isCollapsed && (
-                <div className="relative">
-                  <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      className="w-6 h-6 text-white"
-                    >
-                      <path fillRule="evenodd" d="M17.834 6.166a8.25 8.25 0 1 0 0 11.668.75.75 0 0 1 1.06 1.06c-3.807 3.808-9.98 3.808-13.788 0-3.808-3.807-3.808-9.98 0-13.788 3.807-3.808 9.98-3.808 13.788 0A9.722 9.722 0 0 1 21.75 12c0 .975-.296 1.887-.809 2.571-.514.685-1.28 1.179-2.191 1.179-.904 0-1.666-.487-2.18-1.164a5.25 5.25 0 1 1-.82-6.26V8.25a.75.75 0 0 1 1.5 0V12c0 .682.208 1.27.509 1.671.3.401.659.579.991.579.332 0 .69-.178.991-.579.3-.4.509-.99.509-1.671a8.222 8.222 0 0 0-2.416-5.834ZM15.75 12a3.75 3.75 0 1 0-7.5 0 3.75 3.75 0 0 0 7.5 0Z" clipRule="evenodd" />
-                    </svg>
-                  </div>
-                  <div className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-400 rounded-full border-2 border-white shadow-sm animate-pulse"></div>
+                <div className="w-12 h-12 bg-white/40 backdrop-blur-3xl rounded-2xl flex items-center justify-center border border-white/60 shadow-lg">
+                  <Sparkles size={24} className="text-indigo-600" />
                 </div>
               )}
-              
-              {/* Collapse Button (Desktop) */}
-              <button
-                onClick={() => setIsCollapsed(!isCollapsed)}
-                className="hidden sm:block p-2 hover:bg-white/70 rounded-xl transition-all duration-200 hover:shadow-md backdrop-blur-sm border border-gray-200/50"
-              >
-                {isCollapsed ? (
-                  <ChevronRight className="w-4 h-4 text-indigo-600" />
-                ) : (
-                  <ChevronLeft className="w-4 h-4 text-indigo-600" />
-                )}
-              </button>
             </div>
 
             {/* Close Button for Mobile */}
@@ -129,40 +96,36 @@ export default function SideBar() {
             )}
 
             {/* Navigation Menu */}
-            <nav className="flex flex-col gap-2 px-4 mt-6">
+            <nav className="flex flex-col gap-2.5 px-4 mt-8">
               {menuItems.map((item, i) => (
                 <button
                   key={i}
+                  disabled={item.status === 'coming-soon'}
                   onClick={() => handleNavigation(item.path)}
-                  className={`relative group flex items-center gap-3 p-3 rounded-xl transition-all duration-300 hover:shadow-lg
+                  className={`relative group flex items-center gap-3.5 p-3.5 rounded-2xl transition-all duration-300
                     ${pathname === item.path 
-                      ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/25' 
-                      : 'hover:bg-white/70 text-gray-700 hover:text-indigo-600 backdrop-blur-sm border border-transparent hover:border-gray-200/50'
+                      ? 'bg-indigo-600 text-white shadow-[0_8px_20px_rgba(79,70,229,0.3)]' 
+                      : item.status === 'coming-soon' 
+                        ? 'opacity-40 cursor-not-allowed grayscale' 
+                        : 'hover:bg-indigo-50/50 text-gray-500 hover:text-indigo-600'
                     }
                     ${isCollapsed ? 'justify-center' : ''}`}
                 >
-                  {/* Active indicator */}
-                  {pathname === item.path && (
-                    <div className="absolute left-0 top-1/2 transform -translate-y-1/2 w-1 h-8 bg-white rounded-r-full shadow-lg"></div>
-                  )}
-                  
-                  <div className={`relative ${pathname === item.path ? 'text-white' : 'text-gray-600 group-hover:text-indigo-600'}`}>
+                  <div className="relative">
                     {item.icon}
-                    {pathname === item.path && (
-                      <div className="absolute inset-0 bg-white/20 rounded-lg animate-pulse"></div>
-                    )}
                   </div>
                   
                   {!isCollapsed && (
-                    <span className={`text-sm font-medium transition-colors duration-200
-                      ${pathname === item.path ? 'text-white font-semibold' : 'text-gray-700 group-hover:text-indigo-600'}`}>
-                      {item.label}
-                    </span>
-                  )}
-                  
-                  {/* Hover effect */}
-                  {pathname !== item.path && (
-                    <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/10 to-purple-600/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div className="flex items-center justify-between flex-1">
+                      <span className="text-[14px] font-bold tracking-tight">
+                        {item.label}
+                      </span>
+                      {item.status === 'coming-soon' && (
+                        <span className="text-[9px] font-black uppercase tracking-tighter bg-gray-100 text-gray-400 px-1.5 py-0.5 rounded-md">
+                          Soon
+                        </span>
+                      )}
+                    </div>
                   )}
                 </button>
               ))}

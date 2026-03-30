@@ -66,7 +66,7 @@ const EditorToolbar = ({
 
   if (isMobile) {
     return (
-      <div className="border-b shadow-sm bg-violet-200">
+      <div className="border-b shadow-sm bg-white">
         <div className="px-3 py-2 flex flex-wrap items-center gap-1">
           <div className="flex items-center ">
             <ToolbarButton icon={<Undo size={15} />} title="Undo" onClick={onUndo} disabled={!canUndo} />
@@ -78,14 +78,14 @@ const EditorToolbar = ({
             <ToolbarButton icon={<Link size={15} />} title="Insert Link" onClick={() => onFormat("link")} />
           </div>
           
-          <div className="flex items-center bg-gray-100 rounded-lg p-0.5 ml-2">
+          <div className="flex items-center bg-gray-100 rounded-lg p-0.5 ml-2 border border-gray-200">
             <button onClick={() => setViewMode("edit")} className={`px-2 py-1 rounded text-xs transition-all ${
-              viewMode === "edit" ? "bg-violet-400 shadow-sm text-gray-900" : "text-gray-600"
+              viewMode === "edit" ? "bg-white shadow-sm text-blue-600 font-medium" : "text-gray-600"
             }`}>
               <Edit size={12} className="inline mr-1" />
             </button>
             <button onClick={() => setViewMode("preview")} className={`px-2 py-1 rounded text-xs transition-all ${
-              viewMode === "preview" ? "bg-violet-400 shadow-sm text-gray-900" : "text-gray-600"
+              viewMode === "preview" ? "bg-white shadow-sm text-blue-600 font-medium" : "text-gray-600"
             }`}>
               <Eye size={12} className="inline mr-1" />
             </button>
@@ -95,7 +95,7 @@ const EditorToolbar = ({
             <ToolbarButton icon={<MoreHorizontal size={15} />} title="More options" 
                           onClick={() => setShowMoreDropdown(!showMoreDropdown)} />
             {showMoreDropdown && (
-              <div className="absolute top-full right-0 bg-purple-50 border rounded-lg shadow-lg mt-4 py-2 z-20 w-48">
+              <div className="absolute top-full right-0 bg-white border border-gray-200 rounded-lg shadow-lg mt-4 py-2 z-20 w-48">
                 <div className="px-4 py-2 text-xs font-medium text-gray-500 uppercase">Advanced Tools</div>
                 <div className="flex flex-wrap gap-1 px-4 py-2">
                   <ToolbarButton icon={<Heading2 size={15} />} title="Heading 2" onClick={() => onFormat("h2")} />
@@ -144,7 +144,7 @@ const EditorToolbar = ({
   }
 
   return (
-    <div className="bg-violet-200 border-b shadow-sm">
+    <div className="bg-white border-b shadow-sm">
       <div className="px-4 py-2 flex flex-wrap items-center gap-1">
         <div className="flex items-center">
           <ToolbarButton icon={<Save size={18} />} title="Save (Ctrl+S)" onClick={onSave} />
@@ -190,20 +190,20 @@ const EditorToolbar = ({
         </div>
         <ToolbarSeparator />
         
-        <div className="flex items-center bg-gray-100 rounded-lg p-1">
-          <button onClick={() => setViewMode("edit")} className={`px-3 py-1 rounded text-xs transition-all ${
-            viewMode === "edit" ? "bg-violet-400 shadow-sm text-gray-900" : "text-gray-600 hover:text-gray-800"
+        <div className="flex items-center bg-gray-100 rounded-lg p-1 border border-gray-200">
+          <button onClick={() => setViewMode("edit")} className={`px-3 py-1 rounded text-xs font-medium transition-all ${
+            viewMode === "edit" ? "bg-white shadow-sm text-blue-600" : "text-gray-500 hover:text-gray-800"
           }`}>
             <Edit size={16} className="inline mr-1" />
             Edit
           </button>
-          <button onClick={() => setViewMode("split")} className={`px-3 py-1 rounded text-xs transition-all ${
-            viewMode === "split" ? "bg-violet-400 shadow-sm text-gray-900" : "text-gray-600 hover:text-gray-800"
+          <button onClick={() => setViewMode("split")} className={`px-3 py-1 rounded text-xs font-medium transition-all ${
+            viewMode === "split" ? "bg-white shadow-sm text-blue-600" : "text-gray-500 hover:text-gray-800"
           }`}>
             Split
           </button>
-          <button onClick={() => setViewMode("preview")} className={`px-3 py-1 rounded text-xs transition-all ${
-            viewMode === "preview" ? "bg-violet-400 shadow-sm text-gray-900" : "text-gray-600 hover:text-gray-800"
+          <button onClick={() => setViewMode("preview")} className={`px-3 py-1 rounded text-xs font-medium transition-all ${
+            viewMode === "preview" ? "bg-white shadow-sm text-blue-600" : "text-gray-500 hover:text-gray-800"
           }`}>
             <Eye size={16} className="inline mr-1" />
             Preview
@@ -216,28 +216,28 @@ const EditorToolbar = ({
             <ToolbarButton icon={<MoreHorizontal size={18} />} title="More options"
                           onClick={() => setShowMoreDropdown(!showMoreDropdown)} />
             {showMoreDropdown && (
-              <div className="absolute top-full right-0 bg-purple-50 border rounded-lg shadow-lg py-2 z-20 w-48 text-sm">
+              <div className="absolute top-full right-0 bg-white border border-gray-200 rounded-lg shadow-lg py-2 z-20 w-48 text-sm">
                 <button onClick={() => { onCopy(); setShowMoreDropdown(false); }}
-                        className="flex items-center px-4 py-2 w-full text-left hover:bg-purple-200">
+                        className="flex items-center px-4 py-2 w-full text-left hover:bg-gray-100 text-gray-700">
                   <Clipboard size={16} className="mr-3" />
                   Copy
                 </button>
                 <button onClick={() => { onDownload(); setShowMoreDropdown(false); }}
-                        className="flex items-center px-4 py-2 w-full text-left hover:bg-purple-200">
+                        className="flex items-center px-4 py-2 w-full text-left hover:bg-gray-100 text-gray-700">
                   <FileDown size={16} className="mr-3" />
                   Download
                 </button>
-                <label className="flex items-center px-4 py-2 w-full text-left hover:bg-purple-200 cursor-pointer">
+                <label className="flex items-center px-4 py-2 w-full text-left hover:bg-gray-100 text-gray-700 cursor-pointer">
                   <FileUp size={16} className="mr-3" />
                   Import File
                   <input type="file" accept=".md,.markdown,.txt" onChange={onImport} className="hidden" />
                 </label>
-                <hr className="my-2" />
-                <button className="flex items-center px-4 py-2 w-full text-left hover:bg-purple-200">
+                <hr className="my-2 border-gray-200" />
+                <button className="flex items-center px-4 py-2 w-full text-left hover:bg-gray-100 text-gray-700">
                   <Search size={16} className="mr-3" />
                   Find & Replace
                 </button>
-                <button className="flex items-center px-4 py-2 w-full text-left hover:bg-purple-200">
+                <button className="flex items-center px-4 py-2 w-full text-left hover:bg-gray-100 text-gray-700">
                   <Settings size={16} className="mr-3" />
                   Preferences
                 </button>

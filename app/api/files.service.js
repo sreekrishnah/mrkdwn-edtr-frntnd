@@ -6,7 +6,7 @@ export const getFiles = async (userkey) => {
         return response;
     } catch (err) {
         console.log("Error fetching files", err);
-        return err;
+        throw err;
     }
 };
 
@@ -15,8 +15,8 @@ export const getFileData = async (fileId) => {
         const response = await api.get(`/file/getfile?fileId=${encodeURIComponent((fileId))}`);
         return response;
     } catch (err) {
-        console.log("Error fetching files", err);
-        return err;
+        console.log("Error fetching file data", err);
+        throw err;
     }
 };
 
@@ -26,7 +26,7 @@ export const createAndUploadFile = async (fileData) => {
         return response;
     } catch (err) {
         console.log("Error creating file", err);
-        return err;
+        throw err;
     }
 }
 
@@ -35,8 +35,8 @@ export const updateMarkdownFile = async (fileData) => {
         const response = await api.put(`/file/update`, fileData);
         return response;
     } catch (err) {
-        console.log("Error creating file", err);
-        return err;
+        console.log("Error updating file", err);
+        throw err;
     }
 }
 
@@ -46,7 +46,7 @@ export const RenameFile = async ( fileData ) => {
         return response;
     } catch (err) {
         console.log("Error renaming file", err);
-        return err;
+        throw err;
     }
 }
 
@@ -59,6 +59,6 @@ export const DeleteFile = async ( fileData ) => {
     return response;
   } catch (err) {
     console.log("Error deleting file", err);
-    return err;
+    throw err;
   }
 }

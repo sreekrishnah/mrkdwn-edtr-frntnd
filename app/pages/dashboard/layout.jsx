@@ -10,11 +10,7 @@ export default function DashboardLayout({ children }) {
   const isLoaded = usePageLoaded();
 
   if(!isLoaded) {
-    return ( 
-    <div className="h-screen">
-        <Loader/>
-    </div>
-    );
+    return <Loader />;
   }
   
   return (

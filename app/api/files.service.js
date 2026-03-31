@@ -62,3 +62,13 @@ export const DeleteFile = async ( fileData ) => {
     throw err;
   }
 }
+
+export const ToggleFavorite = async ( fileData ) => {
+    try {
+        const response = await api.put(`/file/favorite`, fileData);
+        return response;
+    } catch (err) {
+        console.log("Error toggling favorite", err);
+        throw err;
+    }
+}

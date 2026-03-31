@@ -1,4 +1,4 @@
-import { JetBrains_Mono, Lora, Poppins, Fira_Code } from "next/font/google";
+import { JetBrains_Mono, Lora, Poppins, Fira_Code, Ubuntu_Sans } from "next/font/google";
 
 export const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
@@ -28,3 +28,10 @@ export const firacode = Fira_Code({
   variable: "--font-firacode",
   display: "swap",
 });
+
+export const ubuntuSans = Ubuntu_Sans({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  variable: "--font-ubuntu-sans",
+  display: "swap",
+});

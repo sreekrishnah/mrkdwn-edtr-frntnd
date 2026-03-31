@@ -3,7 +3,7 @@ import './loader.css'
 
 const Loader = () => {
   return (
-    <div className="w-screen h-screen flex flex-col items-center justify-center gap-2 bg-gradient-to-r from-violet-100 to-violet-300">
+    <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-violet-50/95 to-indigo-100/95 backdrop-blur-sm">
       {/* Typewriter body */}
       <div className="w-[100px] h-5 rounded bg-gradient-to-b from-[#5C86FF] to-[#275EFE] ml-[14px] translate-x-[14px] relative top-[52px] animate-slide-typewriter">
         <span className="absolute left-[104px] top-[3px] w-[6px] h-[14px] rounded bg-[#FBC56C]" />

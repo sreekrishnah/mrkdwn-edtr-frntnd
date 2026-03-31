@@ -114,10 +114,15 @@ const useMDXcomponents = () => {
     const isMobile = useIsMobile();
 
     return {
+        customer: ({ node, children, ...props }) => (
+            <div className="text-gray-800 text-sm italic border-l-4 border-indigo-400 pl-4 py-2 my-2 bg-indigo-50/50 rounded-r-md" {...props}>
+                {children}
+            </div>
+        ),
         h1: ({ node, children, ...props }) => {
             const id = typeof children === 'string' ? children.toLowerCase().replace(/\s+/g, '-') : '';
             return (
-                <h1 id={id} className="text-4xl md:text-5xl font-extrabold text-gray-900 tracking-tight mt-12 mb-6 pb-4 border-b border-gray-200" {...props}>
+                <h1 id={id} className="text-2xl md:text-5xl font-extrabold text-gray-900 tracking-tight mt-8 md:mt-12 mb-4 md:mb-6 pb-3 md:pb-4 border-b border-gray-200 break-words" {...props}>
                     {children}
                 </h1>
             );
@@ -126,7 +131,7 @@ const useMDXcomponents = () => {
         h2: ({ node, children, ...props }) => {
             const id = typeof children === 'string' ? children.toLowerCase().replace(/\s+/g, '-') : '';
             return (
-                <h2 id={id} className="text-2xl md:text-3xl font-bold text-gray-800 tracking-tight mt-10 mb-5" {...props}>
+                <h2 id={id} className="text-xl md:text-3xl font-bold text-gray-800 tracking-tight mt-6 md:mt-10 mb-3 md:mb-5 break-words" {...props}>
                     {children}
                 </h2>
             );
@@ -135,14 +140,14 @@ const useMDXcomponents = () => {
         h3: ({ node, children, ...props }) => {
             const id = typeof children === 'string' ? children.toLowerCase().replace(/\s+/g, '-') : '';
             return (
-                <h3 id={id} className="text-xl md:text-2xl font-semibold text-gray-800 tracking-tight mt-8 mb-4" {...props}>
+                <h3 id={id} className="text-lg md:text-2xl font-semibold text-gray-800 tracking-tight mt-5 md:mt-8 mb-3 md:mb-4 break-words" {...props}>
                     {children}
                 </h3>
             );
         },
 
         h4: ({ node, ...props }) => (
-            <h4 className="text-lg md:text-xl font-semibold text-gray-800 mt-6 mb-3" {...props} />
+            <h4 className="text-base md:text-xl font-semibold text-gray-800 mt-4 md:mt-6 mb-2 md:mb-3 break-words" {...props} />
         ),
 
         p: ({ node, ...props }) => (

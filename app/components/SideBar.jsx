@@ -17,7 +17,6 @@ export default function SideBar() {
 
   const menuItems = [
     { path: "/pages/dashboard", label: "Dashboard", icon: <LayoutDashboard className="w-5 h-5" />, status: "active" },
-    { path: "/pages/dashboard/favorites", label: "Favorites", icon: <Star className="w-5 h-5" />, status: "coming-soon" },
     { path: "/pages/dashboard/templates", label: "Templates", icon: <Zap className="w-5 h-5" />, status: "coming-soon" },
     { path: "/pages/dashboard/trash", label: "Trash", icon: <X className="w-5 h-5" />, status: "coming-soon" },
     { path: "/pages/dashboard/settings", label: "Settings", icon: <Settings className="w-5 h-5" />, status: "active" },
@@ -29,7 +28,7 @@ export default function SideBar() {
 
   const handleNavigation = (path) => {
     router.push(path);
-    setIsMobileOpen(false); 
+    setIsMobileOpen(false);
   };
 
   return (
@@ -59,25 +58,25 @@ export default function SideBar() {
       >
         {/* Transparent Base Overlay */}
         <div className="absolute inset-0 bg-indigo-50/10 pointer-events-none"></div>
-        
+
         <div className="relative flex flex-col justify-between h-full">
           {/* Top Section */}
           <div>
             {/* Company Logo */}
-            <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'justify-start'} p-8`}>
+            <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'justify-start'} p-6`}>
               {!isCollapsed && (
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-white/40 backdrop-blur-3xl rounded-2xl flex items-center justify-center border border-white/60 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)]">
-                     <Sparkles size={24} className="text-indigo-600" />
+                <div className="flex items-center gap-2">
+                  <div className="w-11 h-11 bg-white/40 backdrop-blur-3xl rounded-2xl flex items-center justify-center border border-white/60 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)]">
+                    <Sparkles size={22} className="text-indigo-600" />
                   </div>
                   <div>
                     <h1 className="text-2xl font-black tracking-tighter text-gray-900">
-                      Nexus<span className="text-indigo-600">.</span>
+                      ZenMark<span className="text-indigo-600"> @</span>
                     </h1>
                   </div>
                 </div>
               )}
-              
+
               {isCollapsed && (
                 <div className="w-12 h-12 bg-white/40 backdrop-blur-3xl rounded-2xl flex items-center justify-center border border-white/60 shadow-lg">
                   <Sparkles size={24} className="text-indigo-600" />
@@ -103,10 +102,10 @@ export default function SideBar() {
                   disabled={item.status === 'coming-soon'}
                   onClick={() => handleNavigation(item.path)}
                   className={`relative group flex items-center gap-3.5 p-3.5 rounded-2xl transition-all duration-300
-                    ${pathname === item.path 
-                      ? 'bg-indigo-600 text-white shadow-[0_8px_20px_rgba(79,70,229,0.3)]' 
-                      : item.status === 'coming-soon' 
-                        ? 'opacity-40 cursor-not-allowed grayscale' 
+                    ${pathname === item.path
+                      ? 'bg-indigo-600 text-white shadow-[0_8px_20px_rgba(79,70,229,0.3)]'
+                      : item.status === 'coming-soon'
+                        ? 'opacity-40 cursor-not-allowed grayscale'
                         : 'hover:bg-indigo-50/50 text-gray-500 hover:text-indigo-600'
                     }
                     ${isCollapsed ? 'justify-center' : ''}`}
@@ -114,7 +113,7 @@ export default function SideBar() {
                   <div className="relative">
                     {item.icon}
                   </div>
-                  
+
                   {!isCollapsed && (
                     <div className="flex items-center justify-between flex-1">
                       <span className="text-[14px] font-bold tracking-tight">
@@ -136,10 +135,12 @@ export default function SideBar() {
           <div className="p-4 border-t border-gray-200/30">
             <button
               onClick={() => {
-                // Note: localStorage usage removed for Claude.ai artifact compatibility
-                // In a real implementation, you would use localStorage here:
-                // localStorage.removeItem("user");
-                // localStorage.removeItem("updatedUser");
+                try {
+                  localStorage.removeItem("user");
+                  localStorage.removeItem("updatedUser");
+                } catch (storageError) {
+                  // localStorage may not be available
+                }
                 router.push("/");
               }}
               className={`group relative flex items-center gap-3 p-3 w-full rounded-xl hover:bg-red-50/80 text-red-600 transition-all duration-300 hover:shadow-lg backdrop-blur-sm border border-transparent hover:border-red-200/50
@@ -149,7 +150,7 @@ export default function SideBar() {
               {!isCollapsed && (
                 <span className="font-medium transition-colors duration-200">Logout</span>
               )}
-              
+
               {/* Hover effect */}
               <div className="absolute inset-0 bg-gradient-to-r from-red-500/10 to-pink-500/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             </button>

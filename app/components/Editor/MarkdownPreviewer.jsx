@@ -50,7 +50,7 @@ const MarkdownPreviewer = ({ markdown, zoom = 100 }) => {
           )}px` 
         }}
       >
-        <div className={`prose max-w-none ${isActuallyMobile ? 'prose-sm md:prose-lg' : 'prose-lg'}`}>
+        <div className={`prose max-w-none overflow-x-hidden break-words ${isActuallyMobile ? 'prose-sm md:prose-lg' : 'prose-lg'}`}>
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             rehypePlugins={[rehypeHighlight, rehypeRaw]} 

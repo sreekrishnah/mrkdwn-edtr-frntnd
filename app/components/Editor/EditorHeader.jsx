@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { 
-  ArrowLeft, Search, Bell, HelpCircle, User, Share, Star, StarOff, Menu,
+  ArrowLeft, Search, Bell, HelpCircle, User, Share, Star, StarOff, Keyboard,
 } from "lucide-react";
 import useIsMobile from "@/app/hooks/useIsMobile";
 
@@ -49,21 +49,19 @@ const EditorHeader = ({
 
   if (isMobile) {
     return (
-      <div className="bg-white border-b shadow-sm">
-        <div className="flex items-center justify-between px-3 py-2">
-          <div className="flex items-center space-x-2">
-            <button onClick={onBack} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+      <div className="bg-white border-b shadow-sm w-full">
+        <div className="flex items-center justify-between px-1 py-1 w-full">
+          {/* Back button (15%) */}
+          <div className="w-[15%] flex justify-start pl-1">
+            <button onClick={onBack} className="p-1.5 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0">
               <ArrowLeft size={18} />
             </button>
-            {setShowToolbar && (
-              <button onClick={() => setShowToolbar(!showToolbar)} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
-                <Menu size={18} />
-              </button>
-            )}
           </div>
-          <div className="flex-1 mx-3">
+          
+          {/* Name (55%) */}
+          <div className="w-[55%] flex justify-center px-1">
             {!isEditingTitle ? (
-              <h1 className="text-sm md:text-lg font-medium text-gray-800 truncate cursor-pointer hover:bg-gray-100 px-2 py-1 rounded transition-colors"
+              <h1 className="text-sm font-bold text-gray-800 truncate cursor-pointer hover:bg-gray-100 px-1 py-1 rounded transition-colors text-center w-full"
                   onClick={() => setIsEditingTitle(true)}>
                 {title}
               </h1>
@@ -74,21 +72,32 @@ const EditorHeader = ({
                 onChange={(e) => setTitle(e.target.value)}
                 onKeyDown={handleTitleKeyDown}
                 onBlur={() => setIsEditingTitle(false)}
-                className="w-full text-lg px-2 py-1 outline-none border-2 border-blue-500 rounded"
+                className="w-full text-sm px-1 py-1 outline-none border-2 border-indigo-500 rounded text-center font-bold"
               />
             )}
           </div>
-          <div className="flex items-center space-x-1">
-            <button onClick={() => setIsStarred(!isStarred)} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+          
+          {/* Menu Icon (15%) */}
+          <div className="w-[15%] flex justify-center">
+            {setShowToolbar && (
+              <button 
+                onClick={() => setShowToolbar(!showToolbar)} 
+                className={`p-1.5 rounded-full transition-colors flex-shrink-0 ${showToolbar ? 'bg-indigo-50 text-indigo-600' : 'hover:bg-gray-100 text-gray-600'}`}
+                title="Toggle formatting toolbar"
+              >
+                <Keyboard size={18} />
+              </button>
+            )}
+          </div>
+
+          {/* Fav Icon (15%) */}
+          <div className="w-[15%] flex justify-end pr-1">
+            <button onClick={() => setIsStarred(!isStarred)} className="p-1.5 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0">
               {isStarred ? (
                 <Star size={16} className="text-yellow-500 fill-current" />
               ) : (
                 <StarOff size={16} className="text-gray-400" />
               )}
-            </button>
-            <button onClick={onShare} className="hidden sm:flex items-center px-3 py-1.5 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition-colors text-sm">
-              <Share size={14} className="mr-1" />
-              Share
             </button>
           </div>
         </div>

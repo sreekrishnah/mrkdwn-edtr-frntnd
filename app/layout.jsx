@@ -1,6 +1,6 @@
 import "./globals.css";
 import "./styles/ButtonUI.css";
-import { jetbrains, firacode } from "./utils/fonts";
+import { jetbrains, firacode, lora, poppins, ubuntuSans } from "./utils/fonts";
 import { Toaster } from "react-hot-toast";
 
 
@@ -16,7 +16,7 @@ export default function RootLayout({ children }) {
         <meta name="apple-mobile-web-app-title" content="MDEditor" />
       </head>
       <body
-        className={`${jetbrains.className} antialiased bg-gradient-to-r from-violet-100 to-violet-300`}
+        className={`${ubuntuSans.className} antialiased bg-gradient-to-r from-violet-100 to-violet-300`}
       >
         {children}
         <Toaster 

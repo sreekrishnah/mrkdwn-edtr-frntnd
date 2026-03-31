@@ -5,6 +5,22 @@ const api = axios.create({
   withCredentials: true, 
 });
 
+let isRedirecting = false;
+
+const clearSessionAndRedirect = () => {
+  if (isRedirecting) return;
+  isRedirecting = true;
+
+  try {
+    localStorage.removeItem("user");
+    localStorage.removeItem("updatedUser");
+  } catch (storageError) {
+    // localStorage may not be available in certain environments
+  }
+
+  window.location.href = "/";
+};
+
 // Add a response interceptor
 api.interceptors.response.use(
   response => response,
@@ -15,14 +31,17 @@ api.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
-        console.log("Refreshing token");
         await api.get('/auth/refreshtoken');
         return api(originalRequest);
-      } catch (refreshErr) {
-        console.log("Refresh token failed or expired.");
-        window.location.href = "/";
-        return Promise.reject(refreshErr);
+      } catch (refreshError) {
+        clearSessionAndRedirect();
+        return Promise.reject(refreshError);
       }
+    }
+
+    if (error.response?.status === 403) {
+      clearSessionAndRedirect();
+      return Promise.reject(error);
     }
 
     return Promise.reject(error);

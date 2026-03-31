@@ -12,7 +12,7 @@ import useIsMobile from "@/app/hooks/useIsMobile";
 import usePageLoaded from "@/app/hooks/usePageLoaded";
 import Loader from "@/app/components/Loader/Loader";
 import { getuserKey } from "@/app/utils/getUsername";
-import { updateMarkdownFile, getFileData } from "@/app/api/files.service";
+import { updateMarkdownFile, getFileData, ToggleFavorite } from "@/app/api/files.service";
 
 const useHistory = (initialValue = "") => {
   const [history, setHistory] = useState([initialValue]);
@@ -147,15 +147,23 @@ export default function MarkdownEditor() {
   const textStats = useTextStats(markdown);
   const cursorPosition = useCursorPosition(textareaRef, markdown);
 
+  const deriveDocumentTitle = useCallback((content) => {
+    if (!content || typeof content !== 'string') return "Untitled Document";
+    const firstLine = content.trim().split('\n')[0];
+    const cleanedTitle = firstLine.replace(/^#+\s*/, '').trim();
+    return cleanedTitle || "Untitled Document";
+  }, []);
+
   // Stable save function
   const saveFile = useCallback(async () => {
+    const sanitizedTitle = title.replace(/\.md$/i, '');
     const blob = new Blob([markdown], { type: "text/markdown" });
-    const file = new File([blob], `${title}.md`, { type: "text/markdown" });
+    const file = new File([blob], `${sanitizedTitle}.md`, { type: "text/markdown" });
     const formData = new FormData();
     formData.append("file", file);
     formData.append("fileId", fileId);
     formData.append("userKey", userKey);
-    formData.append("fileName", title);
+    formData.append("fileName", sanitizedTitle);
 
     const res = await updateMarkdownFile(formData);
     if (res.status !== 200) {
@@ -201,11 +209,12 @@ export default function MarkdownEditor() {
       try {
         const res = await getFileData(fileId);
         if (res.status === 200) {
-          const { file, fileName } = res.data;
-          console.log(res.data)
+          const { file, fileName, isFavorite } = res.data;
           setMarkdown(file);
-          setTitle(fileName);
-          setOriginalTitle(fileName);
+          const displayTitle = fileName.replace(/\.md$/i, '');
+          setTitle(displayTitle);
+          setOriginalTitle(displayTitle);
+          setIsStarred(!!isFavorite);
           history.updateHistory(file);
         } else {
           throw new Error("Failed to fetch file");
@@ -422,6 +431,16 @@ export default function MarkdownEditor() {
     );
   }
 
+  const handleToggleFavorite = async (newStatus) => {
+    setIsStarred(newStatus);
+    try {
+      await ToggleFavorite({ fileId, isFavorite: newStatus });
+    } catch (err) {
+      setIsStarred(!newStatus);
+      toast.error("Failed to update favorite status");
+    }
+  };
+
   const collaborators = [
     { name: "Alice Johnson", color: "#FF6B6B" },
     { name: "Bob Smith", color: "#4ECDC4" },
@@ -429,7 +448,7 @@ export default function MarkdownEditor() {
   ];
 
   return (
-    <div className="h-screen flex flex-col bg-white relative">
+    <div className="h-screen flex flex-col bg-white relative overflow-hidden">
       <EditorHeader
         title={title}
         setTitle={handleTitleChange}
@@ -439,7 +458,7 @@ export default function MarkdownEditor() {
         lastSaved={autoSave.lastSaved}
         onBack={handleBack}
         isStarred={isStarred}
-        setIsStarred={setIsStarred}
+        setIsStarred={handleToggleFavorite}
         onShare={handleShare}
         showToolbar={showToolbar}
         setShowToolbar={setShowToolbar}
@@ -468,7 +487,7 @@ export default function MarkdownEditor() {
         </div>
       )}
 
-      <div className={`flex-1 flex overflow-hidden ${isMobile && showToolbar ? 'mt-[3rem]' : ''}`}>
+      <div className={`flex-1 flex min-h-0 overflow-hidden ${isMobile && showToolbar ? 'mt-[3rem]' : ''}`}>
         {viewMode === "edit" && (
           <div className="w-full">
             <MarkdownTextArea
